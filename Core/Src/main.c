@@ -115,17 +115,15 @@ int main(void)
 
 	  	  float d = distance;
 
-	  	  // === PWM del motor según distancia ===
 
-	  	  if(d < 5.0f)        // distancia < 5 cm → motor apagado
+	  	  if(d < 5.0f)
 	  	  {
 	  	      TIM1->CCR1 = 0;
 	  	  }
 	  	  else
 	  	  {
-	  	      if(d > 50.0f) d = 50.0f;   // limitar distancia máxima
-
-	  	      uint32_t pwm_min = 30;   // mínimo para que el motor arranque
+	  	      if(d > 50.0f) d = 50.0f;
+	  	      uint32_t pwm_min = 30;
 	  	      uint32_t pwm_max = 99;
 
 	  	      uint32_t pwm = pwm_min + (uint32_t)((d - 5.0f) * (pwm_max - pwm_min) / (50.0f - 5.0f));
@@ -133,8 +131,6 @@ int main(void)
 	  	      TIM1->CCR1 = pwm;
 	  	  }
 
-
-	  	  // === LEDs en barra según distancia ===
 
 	  	  uint8_t num_leds = 0;
 
