@@ -133,8 +133,8 @@ int main(void)
 
 
 
-	  	Motor_Adelante_Max_2s(d)
-
+	  	//Motor_Adelante_Max_2s(d)
+ /*
 
 	  	  uint8_t num_leds = 0;
 
@@ -149,7 +149,10 @@ int main(void)
 	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, (num_leds >= 4) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, (num_leds >= 5) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
-	  	  HAL_Delay(10);
+	  	  HAL_Delay(10);*/
+
+	  	void Motores_Control( 100, 100);
+
 	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 /*
@@ -404,6 +407,46 @@ void trigger_sensor()
     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
     for(volatile int i=0;i<150;i++);
     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
+}
+
+void Motores_Control(int32_t left, int32_t right)
+{
+    if(left > 0)
+    {
+
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, GPIO_PIN_RESET);
+        TIM1->CCR1 = left;
+    }
+    else if(left < 0)
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_RESET);
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, GPIO_PIN_SET);
+        TIM1->CCR1 = -left;
+    }
+    else
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12 | GPIO_PIN_13, GPIO_PIN_RESET);
+        TIM1->CCR1 = 0;
+    }
+
+    if(right > 0)
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_RESET);
+        TIM1->CCR2 = right;
+    }
+    else if(right < 0)
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14, GPIO_PIN_RESET);
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_15, GPIO_PIN_SET);
+        TIM1->CCR2 = -right;
+    }
+    else
+    {
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14 | GPIO_PIN_15, GPIO_PIN_RESET);
+        TIM1->CCR2 = 0;
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
