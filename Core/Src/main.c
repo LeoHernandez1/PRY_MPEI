@@ -116,6 +116,21 @@ int main(void)
 	  	  float d = distance;
 
 
+	  	  if(d < 5.0f)
+	  	  {
+	  	      TIM1->CCR1 = 0;
+	  	  }
+	  	  else
+	  	  {
+	  	      if(d > 50.0f) d = 50.0f;
+	  	      uint32_t pwm_min = 30;
+	  	      uint32_t pwm_max = 99;
+
+	  	      uint32_t pwm = pwm_min + (uint32_t)((d - 5.0f) * (pwm_max - pwm_min) / (50.0f - 5.0f));
+
+	  	      TIM1->CCR1 = pwm;
+	  	  }
+
 
 	  	  uint8_t num_leds = 0;
 
@@ -132,6 +147,7 @@ int main(void)
 
 	  	  HAL_Delay(10);
 	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12 | GPIO_PIN_13, GPIO_PIN_RESET);
 	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14 | GPIO_PIN_15, GPIO_PIN_SET);
