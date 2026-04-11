@@ -133,6 +133,15 @@ int main(void)
 	  	  HAL_Delay(10);
 	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12 | GPIO_PIN_13, GPIO_PIN_RESET);
+	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14 | GPIO_PIN_15, GPIO_PIN_SET);
+
+	      HAL_Delay(50);
+
+	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_12);
+	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_13);
+	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_14);
+	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15);
 
 
 
