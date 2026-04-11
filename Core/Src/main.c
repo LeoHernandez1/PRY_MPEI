@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,6 +46,11 @@ ADC_HandleTypeDef hadc1;
 TIM_HandleTypeDef htim1;
 
 /* USER CODE BEGIN PV */
+
+
+uint32_t echo_time = 0;
+float distance = 0;
+
 
 /* USER CODE END PV */
 
@@ -71,7 +77,6 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
 
-	HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
 
   /* USER CODE END 1 */
 
@@ -103,6 +108,53 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	  	  trigger_sensor();
+
+	  	  HAL_Delay(50);
+
+	  	  float d = distance;
+
+	  	  // === PWM del motor según distancia ===
+
+	  	  if(d < 5.0f)        // distancia < 5 cm → motor apagado
+	  	  {
+	  	      TIM1->CCR1 = 0;
+	  	  }
+	  	  else
+	  	  {
+	  	      if(d > 50.0f) d = 50.0f;   // limitar distancia máxima
+
+	  	      uint32_t pwm_min = 30;   // mínimo para que el motor arranque
+	  	      uint32_t pwm_max = 99;
+
+	  	      uint32_t pwm = pwm_min + (uint32_t)((d - 5.0f) * (pwm_max - pwm_min) / (50.0f - 5.0f));
+
+	  	      TIM1->CCR1 = pwm;
+	  	  }
+
+
+	  	  // === LEDs en barra según distancia ===
+
+	  	  uint8_t num_leds = 0;
+
+	  	  if(d >= 5.0f)
+	  	  {
+	  	      num_leds = (uint8_t)((d - 5.0f) * 5.0f / (50.0f - 5.0f) + 0.5f);
+	  	  }
+
+	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, (num_leds >= 1) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, (num_leds >= 2) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, (num_leds >= 3) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, (num_leds >= 4) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+	  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, (num_leds >= 5) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+
+	  	  HAL_Delay(10);
+	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -299,6 +351,37 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+    if(GPIO_Pin == GPIO_PIN_1)
+    {
+        if(HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_1) == GPIO_PIN_SET)
+        {
+            // Flanco de subida, inicia medición
+            __HAL_TIM_SET_COUNTER(&htim3, 0);
+        }
+        else
+        {
+            // Flanco de bajada, termina medición
+            echo_time = __HAL_TIM_GET_COUNTER(&htim3);
+            distance = echo_time * 0.0343f / 2.0f;
+        }
+    }
+}
+
+void trigger_sensor()
+{
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
+    for(volatile int i=0;i<150;i++);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 /* USER CODE END 4 */
 
