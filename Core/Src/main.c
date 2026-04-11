@@ -109,7 +109,7 @@ int main(void)
   while (1)
   {
 	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	  	  //trigger_sensor();
+	  	  trigger_sensor();
 
 	  	  HAL_Delay(50);
 
@@ -132,6 +132,10 @@ int main(void)
 	  	  }
 
 
+
+	  	Motor_Adelante_Max_2s(d)
+
+
 	  	  uint8_t num_leds = 0;
 
 	  	  if(d >= 5.0f)
@@ -148,7 +152,7 @@ int main(void)
 	  	  HAL_Delay(10);
 	  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-
+/*
 	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12 | GPIO_PIN_13, GPIO_PIN_RESET);
 	      HAL_GPIO_WritePin(GPIOB, GPIO_PIN_14 | GPIO_PIN_15, GPIO_PIN_SET);
 
@@ -158,8 +162,7 @@ int main(void)
 	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_13);
 	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_14);
 	      HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_15);
-
-
+*/
 
     /* USER CODE END WHILE */
 
@@ -360,6 +363,23 @@ static void MX_GPIO_Init(void)
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void Motor_Adelante_Max_2s(float d)
+{
+    if(d < 30.0f)
+    {
+        // Máxima velocidad
+        TIM1->CCR1 = 100;
+        TIM1->CCR2 = 100;
+
+        HAL_Delay(2000);
+
+        TIM1->CCR1 = 0;
+        TIM1->CCR2 = 0;
+    }
+}
+
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
